@@ -209,4 +209,3 @@ public class RentalService {
         FileManager.saveRentals(rentals);
     }
 }
-
