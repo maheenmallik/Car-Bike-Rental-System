@@ -654,4 +654,3 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         }
     }
 }
-
