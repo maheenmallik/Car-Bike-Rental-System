@@ -2,10 +2,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The "brain" of the application (business logic, no GUI code).
- * Methods are synchronized because the GUI thread and the OverdueChecker thread both use it.
- */
 public class RentalService {
 
     private final List<Vehicle> vehicles;
@@ -17,7 +13,7 @@ public class RentalService {
             seedDefaultVehicles();
         }
         rentals = FileManager.loadRentals(vehicles);
-        // Make sure vehicles that are currently rented show as unavailable
+        
         for (Rental r : rentals) {
             if (r.isActive()) {
                 r.getVehicle().setAvailable(false);
@@ -26,7 +22,7 @@ public class RentalService {
     }
 
     private void seedDefaultVehicles() {
-        // POLYMORPHISM: one list, three different kinds of objects
+       
         vehicles.add(new Car("C101", "Maruti", "Swift", 1500, 5, 300));
         vehicles.add(new Car("C102", "Hyundai", "Creta", 2500, 5, 500));
         vehicles.add(new Bike("B201", "Royal Enfield", "Classic 350", 700, true));
@@ -36,7 +32,7 @@ public class RentalService {
         FileManager.saveVehicles(vehicles);
     }
 
-    // ====================== VEHICLES ======================
+    
 
     public synchronized Vehicle findVehicle(String id) {
         for (Vehicle v : vehicles) {
@@ -70,8 +66,6 @@ public class RentalService {
         }
         return list;
     }
-
-    // ====================== RENTING ======================
 
     public synchronized Rental rentVehicle(String vehicleId, Customer customer, LocalDate start, int days)
             throws VehicleNotAvailableException, InvalidInputException {
@@ -115,7 +109,7 @@ public class RentalService {
         return rental;
     }
 
-    // ====================== QUERIES ======================
+    
 
     public synchronized Rental findRental(String rentalId) {
         for (Rental r : rentals) {
@@ -144,7 +138,7 @@ public class RentalService {
         return list;
     }
 
-    // ====================== HELPERS ======================
+    
 
     private String nextRentalId() {
         return String.format("R%03d", rentals.size() + 1);
