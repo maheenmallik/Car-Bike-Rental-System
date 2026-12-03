@@ -1,4 +1,4 @@
-/** INHERITANCE: Car extends Vehicle. Rule: rent = days x rate + flat insurance fee. */
+
 public class Car extends Vehicle {
 
     private final int seats;
