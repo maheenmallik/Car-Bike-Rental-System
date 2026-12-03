@@ -10,11 +10,6 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
-/**
- * GUI (Swing): admin login. Demo credentials: admin / admin123
- * Same layout idea as the sample project's Sign Up page: coloured panel with a title
- * and a picture on the left, form on the right.
- */
 public class LoginScreen extends JFrame {
 
     private final JTextField userField = new JTextField();
@@ -31,10 +26,9 @@ public class LoginScreen extends JFrame {
     }
 
     private void buildUI() {
-        JPanel root = new JPanel(null);                 // null layout: we place things with setBounds
+        JPanel root = new JPanel(null);                 
         root.setPreferredSize(new Dimension(800, 500));
 
-        // ----- left panel: red, title, picture -----
         JPanel left = new JPanel(null);
         left.setBackground(Theme.RED);
         left.setBounds(0, 0, 300, 500);
@@ -56,7 +50,6 @@ public class LoginScreen extends JFrame {
         left.add(picture);
         root.add(left);
 
-        // ----- right panel: the login form -----
         JPanel right = new JPanel(null);
         right.setBackground(Color.WHITE);
         right.setBounds(300, 0, 500, 500);
@@ -94,7 +87,7 @@ public class LoginScreen extends JFrame {
         right.add(loginBtn);
         root.add(right);
 
-        getRootPane().setDefaultButton(loginBtn);   // Enter key = click Login
+        getRootPane().setDefaultButton(loginBtn);   
         setContentPane(root);
     }
 
