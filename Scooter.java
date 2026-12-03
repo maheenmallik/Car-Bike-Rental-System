@@ -1,4 +1,4 @@
-/** INHERITANCE: Scooter extends Vehicle. Rule: rent = days x rate + flat fuel charge. */
+
 public class Scooter extends Vehicle {
 
     private final double fuelCharge;
