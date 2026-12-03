@@ -10,23 +10,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * FILE HANDLING: saves/loads vehicles and rentals as simple CSV text files.
- * Every I/O operation is wrapped in try-catch (EXCEPTION HANDLING) so a missing or
- * damaged file never crashes the program.
- */
 public class FileManager {
 
     public static final String VEHICLE_FILE = "vehicles.csv";
     public static final String RENTAL_FILE  = "rentals.csv";
 
-    // ====================== VEHICLES ======================
+    
 
     public static List<Vehicle> loadVehicles() {
         List<Vehicle> list = new ArrayList<>();
         Path path = Paths.get(VEHICLE_FILE);
         if (!Files.exists(path)) {
-            return list;                      // first run: nothing saved yet
+            return list;                      
         }
         try (BufferedReader br = Files.newBufferedReader(path)) {
             String line;
@@ -55,7 +50,7 @@ public class FileManager {
         }
     }
 
-    /** Line format: TYPE,id,brand,model,rate,available,extra */
+    
     private static Vehicle parseVehicle(String line) throws InvalidInputException {
         String[] p = line.split(",", -1);
         if (p.length < 7) throw new InvalidInputException("Incomplete vehicle line");
@@ -85,7 +80,7 @@ public class FileManager {
         return v;
     }
 
-    // ====================== RENTALS ======================
+    
 
     public static List<Rental> loadRentals(List<Vehicle> vehicles) {
         Map<String, Vehicle> byId = new HashMap<>();
@@ -101,10 +96,10 @@ public class FileManager {
             while ((line = br.readLine()) != null) {
                 if (line.isBlank()) continue;
                 try {
-                    // rentalId,vehicleId,name,phone,license,start,days,returnDate,amountPaid
+                    
                     String[] p = line.split(",", -1);
                     Vehicle v = byId.get(p[1]);
-                    if (v == null) continue;      // vehicle was deleted; ignore this rental
+                    if (v == null) continue;      
                     Customer c = new Customer(p[2], p[3], p[4]);
                     Rental r = new Rental(p[0], v, c, LocalDate.parse(p[5]), Integer.parseInt(p[6]));
                     if (!p[7].equals("-")) {
