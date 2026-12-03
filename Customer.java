@@ -1,4 +1,4 @@
-/** Simple data class for the person renting a vehicle (fields private, read through getters). */
+
 public class Customer {
 
     private final String name;
