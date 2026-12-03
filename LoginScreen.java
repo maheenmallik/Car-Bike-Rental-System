@@ -8,7 +8,7 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
-/** GUI (Swing): simple admin login. Demo credentials: admin / admin123 */
+
 public class LoginScreen extends JFrame {
 
     private final JTextField userField = new JTextField(15);
@@ -33,10 +33,10 @@ public class LoginScreen extends JFrame {
 
         JButton loginBtn = new JButton("Login");
         loginBtn.addActionListener(e -> handleLogin());
-        form.add(new JLabel());          // empty cell
+        form.add(new JLabel());          
         form.add(loginBtn);
 
-        getRootPane().setDefaultButton(loginBtn);   // Enter key = click Login
+        getRootPane().setDefaultButton(loginBtn);   
         add(form);
     }
 
