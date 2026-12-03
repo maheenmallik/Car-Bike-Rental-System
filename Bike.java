@@ -1,7 +1,3 @@
-/**
- * INHERITANCE: Bike extends Vehicle.
- * Rule: rent = days x rate. 10% discount for 7+ days. Helmet hire (Rs.20/day) if not included.
- */
 public class Bike extends Vehicle {
 
     private final boolean helmetIncluded;
@@ -17,10 +13,10 @@ public class Bike extends Vehicle {
     public double calculateRent(int days) {
         double total = getRentPerDay() * days;
         if (days >= 7) {
-            total = total * 0.90;          // weekly discount
+            total = total * 0.90;         
         }
         if (!helmetIncluded) {
-            total += 20.0 * days;          // helmet hire charge
+            total += 20.0 * days;       
         }
         return total;
     }
