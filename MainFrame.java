@@ -26,18 +26,11 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Main dashboard (Swing). Four pages: Vehicles, Rent, Return, History.
- * A red header bar with buttons switches between the pages (CardLayout).
- * Implements OverdueChecker.Listener so the background thread can update the status bar.
- * This class only handles screens; all real logic lives in RentalService.
- */
 public class MainFrame extends JFrame implements OverdueChecker.Listener {
 
     private final RentalService service;
     private final OverdueChecker checker;
 
-    // ----- table models -----
     private final DefaultTableModel vehicleModel =
             newModel("ID", "Type", "Brand", "Model", "Rate/Day (Rs.)", "Status", "Details");
     private final DefaultTableModel activeModel =
@@ -45,7 +38,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
     private final DefaultTableModel historyModel =
             newModel("Rental ID", "Vehicle", "Customer", "Start", "Returned", "Amount (Rs.)");
 
-    // ----- widgets we need to read/update later -----
     private final JComboBox<String> typeFilter =
             new JComboBox<>(new String[]{"All", "Car", "Bike", "Scooter"});
     private final DefaultComboBoxModel<Vehicle> vehicleChoice = new DefaultComboBoxModel<>();
@@ -62,13 +54,11 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
     private final JLabel overdueLabel = new JLabel("Overdue rentals: 0");
     private int lastOverdueCount = 0;
 
-    // numbers shown in the coloured boxes on the Vehicles page
     private final JLabel totalValue = new JLabel("0");
     private final JLabel availableValue = new JLabel("0");
     private final JLabel rentedValue = new JLabel("0");
     private final JLabel overdueValue = new JLabel("0");
 
-    // header buttons + page switching
     private final String[] pageNames = {"Vehicles", "Rent a Vehicle", "Return a Vehicle", "History"};
     private final JButton[] navButtons = new JButton[4];
     private final CardLayout cards = new CardLayout();
@@ -93,7 +83,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         add(buildHeader(), BorderLayout.NORTH);
         add(cardPanel, BorderLayout.CENTER);
 
-        // status bar at the bottom
         JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
         statusBar.setBackground(Theme.DARK_RED);
         overdueLabel.setFont(Theme.BOLD);
@@ -105,7 +94,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         clearPreview();
         refreshAll();
 
-        // Start the background overdue-checking thread (checks every 5 seconds)
         checker = new OverdueChecker(service, this, 5);
         Thread t = new Thread(checker, "OverdueChecker");
         t.setDaemon(true);
@@ -119,9 +107,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         });
     }
 
-    // =====================================================================
-    //  HEADER (red bar with the name and the page buttons)
-    // =====================================================================
     private JPanel buildHeader() {
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Theme.RED);
@@ -146,7 +131,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
             b.setFocusPainted(false);
             b.setPreferredSize(new Dimension(138, 62));
             b.addActionListener(e -> showPage(page));
-            // darker red while the mouse is over the button
             b.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseEntered(MouseEvent e) {
@@ -184,8 +168,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         cards.show(cardPanel, page);
         updateHeaderColours();
     }
-
-    /** The button of the page that is open is dark red, the others are normal red. */
     private void updateHeaderColours() {
         for (JButton b : navButtons) {
             b.setBackground(b.getText().equals(currentPage) ? Theme.DARK_RED : Theme.RED);
@@ -197,8 +179,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         dispose();
         new LoginScreen().setVisible(true);
     }
-
-    /** One page = coloured title band on top + content below, on a light pink background. */
     private JPanel newPage(String title, String subtitle, JPanel content) {
         JPanel page = new JPanel(new BorderLayout());
         page.setBackground(Theme.PINK);
@@ -217,13 +197,9 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         return scroll;
     }
 
-    // =====================================================================
-    //  PAGE 1: VEHICLES
-    // =====================================================================
     private JPanel buildVehiclePanel() {
         JPanel content = new JPanel(new BorderLayout(0, 12));
 
-        // four coloured number boxes
         JPanel boxes = new JPanel(new GridLayout(1, 4, 14, 0));
         boxes.setOpaque(false);
         boxes.add(Theme.statBox("Total fleet", totalValue, new Color(186, 28, 40)));
@@ -294,7 +270,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         JTextField extra1 = new JTextField();
         JTextField extra2 = new JTextField();
 
-        // Changing the type changes which extra fields are needed
         Runnable updateLabels = () -> {
             String t = (String) type.getSelectedItem();
             if ("Car".equals(t)) {
@@ -353,12 +328,7 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
             showError(ex.getMessage());
         }
     }
-
-    // =====================================================================
-    //  PAGE 2: RENT
-    // =====================================================================
     private JPanel buildRentPanel() {
-        // white card with the form
         JPanel form = new JPanel(new GridLayout(0, 2, 10, 14));
         form.setOpaque(false);
         form.add(Theme.label("Select vehicle (available only):")); form.add(vehicleCombo);
@@ -403,8 +373,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         JPanel left = new JPanel(new BorderLayout());
         left.setOpaque(false);
         left.add(card, BorderLayout.NORTH);
-
-        // big faint picture on the free space at the right
         JLabel art = new JLabel(new ImageIcon("images/rent_art.png"));
         art.setVerticalAlignment(JLabel.BOTTOM);
 
@@ -433,7 +401,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
             if (v == null) throw new InvalidInputException("No vehicle available to rent.");
             int days = Integer.parseInt(daysField.getText().trim());
             if (days < 1) throw new InvalidInputException("Days must be at least 1.");
-            // POLYMORPHISM: same call, different result depending on the real vehicle type
             showPreview(String.format("Estimated bill for %d day(s): Rs. %.2f",
                     days, v.calculateRent(days)));
         } catch (NumberFormatException ex) {
@@ -474,9 +441,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         }
     }
 
-    // =====================================================================
-    //  PAGE 3: RETURN
-    // =====================================================================
     private JPanel buildReturnPanel() {
         JPanel content = new JPanel(new BorderLayout(0, 12));
         content.add(tableScroll(activeTable), BorderLayout.CENTER);
@@ -518,9 +482,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         }
     }
 
-    // =====================================================================
-    //  PAGE 4: HISTORY
-    // =====================================================================
     private JPanel buildHistoryPanel() {
         JPanel content = new JPanel(new BorderLayout(0, 12));
         content.add(tableScroll(historyTable), BorderLayout.CENTER);
@@ -565,10 +526,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         service.clearHistory();
         refreshAll();
     }
-
-    // =====================================================================
-    //  REFRESH HELPERS
-    // =====================================================================
     private void refreshAll() {
         refreshVehicles();
         refreshAvailableCombo();
@@ -577,7 +534,6 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         refreshNumbers();
     }
 
-    /** Updates the four coloured boxes on the Vehicles page. */
     private void refreshNumbers() {
         List<Vehicle> all = service.getAllVehicles();
         int available = service.getAvailableVehicles().size();
@@ -625,7 +581,7 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
     }
 
     private static DefaultTableModel newModel(String... columns) {
-        // Cells are read-only so users cannot edit data by typing in the table
+
         return new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -638,17 +594,13 @@ public class MainFrame extends JFrame implements OverdueChecker.Listener {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
-    // =====================================================================
-    //  CALLED BY THE BACKGROUND THREAD (already on the Swing thread)
-    // =====================================================================
     @Override
     public void onOverdueUpdate(List<Rental> overdueRentals) {
         int count = overdueRentals.size();
         overdueLabel.setText("Overdue rentals: " + count);
-        // white when there are none, yellow when something is overdue
         overdueLabel.setForeground(count == 0 ? Color.WHITE : new Color(255, 205, 70));
         overdueValue.setText(String.valueOf(count));
-        if (count != lastOverdueCount) {      // only redraw the table when something changed
+        if (count != lastOverdueCount) {      
             lastOverdueCount = count;
             refreshActive();
         }
